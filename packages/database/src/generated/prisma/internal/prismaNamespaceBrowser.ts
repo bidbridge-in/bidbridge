@@ -51,7 +51,18 @@ export const AnyNull = runtime.AnyNull
 
 
 export const ModelName = {
-
+  User: 'User',
+  StartupProfile: 'StartupProfile',
+  DepartmentProfile: 'DepartmentProfile',
+  Document: 'Document',
+  Opportunity: 'Opportunity',
+  OpportunityCriterion: 'OpportunityCriterion',
+  JurisdictionRule: 'JurisdictionRule',
+  TenderSummary: 'TenderSummary',
+  Proposal: 'Proposal',
+  ProposalDocument: 'ProposalDocument',
+  Evaluation: 'Evaluation',
+  AuditLog: 'AuditLog'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -68,4 +79,237 @@ export const TransactionIsolationLevel = runtime.makeStrictEnum({
 } as const)
 
 export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof typeof TransactionIsolationLevel]
+
+
+export const UserScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  email: 'email',
+  passwordHash: 'passwordHash',
+  role: 'role',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
+
+
+export const StartupProfileScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  companyName: 'companyName',
+  domain: 'domain',
+  capabilities: 'capabilities',
+  state: 'state',
+  location: 'location',
+  dpiitStatus: 'dpiitStatus',
+  dpiitCertNumber: 'dpiitCertNumber',
+  isListed: 'isListed',
+  description: 'description',
+  website: 'website',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type StartupProfileScalarFieldEnum = (typeof StartupProfileScalarFieldEnum)[keyof typeof StartupProfileScalarFieldEnum]
+
+
+export const DepartmentProfileScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  departmentName: 'departmentName',
+  ministryOrBody: 'ministryOrBody',
+  jurisdictionType: 'jurisdictionType',
+  state: 'state',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DepartmentProfileScalarFieldEnum = (typeof DepartmentProfileScalarFieldEnum)[keyof typeof DepartmentProfileScalarFieldEnum]
+
+
+export const DocumentScalarFieldEnum = {
+  id: 'id',
+  ownerId: 'ownerId',
+  docType: 'docType',
+  fileName: 'fileName',
+  mimeType: 'mimeType',
+  fileSizeBytes: 'fileSizeBytes',
+  storageKey: 'storageKey',
+  contentHash: 'contentHash',
+  isPublic: 'isPublic',
+  uploadedAt: 'uploadedAt'
+} as const
+
+export type DocumentScalarFieldEnum = (typeof DocumentScalarFieldEnum)[keyof typeof DocumentScalarFieldEnum]
+
+
+export const OpportunityScalarFieldEnum = {
+  id: 'id',
+  departmentId: 'departmentId',
+  title: 'title',
+  referenceNumber: 'referenceNumber',
+  sector: 'sector',
+  scope: 'scope',
+  eligibilityText: 'eligibilityText',
+  jurisdictionType: 'jurisdictionType',
+  state: 'state',
+  isPanIndia: 'isPanIndia',
+  requiredDocTypes: 'requiredDocTypes',
+  deadline: 'deadline',
+  tenderDocId: 'tenderDocId',
+  status: 'status',
+  publishedAt: 'publishedAt',
+  closedAt: 'closedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type OpportunityScalarFieldEnum = (typeof OpportunityScalarFieldEnum)[keyof typeof OpportunityScalarFieldEnum]
+
+
+export const OpportunityCriterionScalarFieldEnum = {
+  id: 'id',
+  opportunityId: 'opportunityId',
+  name: 'name',
+  description: 'description',
+  maxScore: 'maxScore',
+  weight: 'weight',
+  sortOrder: 'sortOrder'
+} as const
+
+export type OpportunityCriterionScalarFieldEnum = (typeof OpportunityCriterionScalarFieldEnum)[keyof typeof OpportunityCriterionScalarFieldEnum]
+
+
+export const JurisdictionRuleScalarFieldEnum = {
+  id: 'id',
+  jurisdictionType: 'jurisdictionType',
+  state: 'state',
+  ruleCode: 'ruleCode',
+  title: 'title',
+  description: 'description',
+  appliesToDpiit: 'appliesToDpiit',
+  emdExempt: 'emdExempt',
+  turnoverExempt: 'turnoverExempt',
+  experienceExempt: 'experienceExempt',
+  exemptedDocTypes: 'exemptedDocTypes',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type JurisdictionRuleScalarFieldEnum = (typeof JurisdictionRuleScalarFieldEnum)[keyof typeof JurisdictionRuleScalarFieldEnum]
+
+
+export const TenderSummaryScalarFieldEnum = {
+  id: 'id',
+  opportunityId: 'opportunityId',
+  sourceDocId: 'sourceDocId',
+  sourceDocHash: 'sourceDocHash',
+  status: 'status',
+  structuredJson: 'structuredJson',
+  errorMessage: 'errorMessage',
+  modelVersion: 'modelVersion',
+  isActive: 'isActive',
+  generatedAt: 'generatedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TenderSummaryScalarFieldEnum = (typeof TenderSummaryScalarFieldEnum)[keyof typeof TenderSummaryScalarFieldEnum]
+
+
+export const ProposalScalarFieldEnum = {
+  id: 'id',
+  startupId: 'startupId',
+  opportunityId: 'opportunityId',
+  coverNote: 'coverNote',
+  status: 'status',
+  submittedAt: 'submittedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProposalScalarFieldEnum = (typeof ProposalScalarFieldEnum)[keyof typeof ProposalScalarFieldEnum]
+
+
+export const ProposalDocumentScalarFieldEnum = {
+  id: 'id',
+  proposalId: 'proposalId',
+  documentId: 'documentId',
+  attachedAt: 'attachedAt'
+} as const
+
+export type ProposalDocumentScalarFieldEnum = (typeof ProposalDocumentScalarFieldEnum)[keyof typeof ProposalDocumentScalarFieldEnum]
+
+
+export const EvaluationScalarFieldEnum = {
+  id: 'id',
+  proposalId: 'proposalId',
+  reviewerId: 'reviewerId',
+  criterionId: 'criterionId',
+  criterion: 'criterion',
+  score: 'score',
+  maxScore: 'maxScore',
+  note: 'note',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EvaluationScalarFieldEnum = (typeof EvaluationScalarFieldEnum)[keyof typeof EvaluationScalarFieldEnum]
+
+
+export const AuditLogScalarFieldEnum = {
+  id: 'id',
+  actorId: 'actorId',
+  action: 'action',
+  entity: 'entity',
+  entityId: 'entityId',
+  metadata: 'metadata',
+  timestamp: 'timestamp'
+} as const
+
+export type AuditLogScalarFieldEnum = (typeof AuditLogScalarFieldEnum)[keyof typeof AuditLogScalarFieldEnum]
+
+
+export const SortOrder = {
+  asc: 'asc',
+  desc: 'desc'
+} as const
+
+export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
+
+
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
+export const QueryMode = {
+  default: 'default',
+  insensitive: 'insensitive'
+} as const
+
+export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
+
+
+export const NullsOrder = {
+  first: 'first',
+  last: 'last'
+} as const
+
+export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
 

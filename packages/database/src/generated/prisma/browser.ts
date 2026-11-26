@@ -17,4 +17,63 @@ import * as Prisma from './internal/prismaNamespaceBrowser.js'
 export { Prisma }
 export * as $Enums from './enums.js'
 export * from './enums.js';
-
+/**
+ * Model User
+ * 
+ */
+export type User = Prisma.UserModel
+/**
+ * Model StartupProfile
+ * 
+ */
+export type StartupProfile = Prisma.StartupProfileModel
+/**
+ * Model DepartmentProfile
+ * 
+ */
+export type DepartmentProfile = Prisma.DepartmentProfileModel
+/**
+ * Model Document
+ * 
+ */
+export type Document = Prisma.DocumentModel
+/**
+ * Model Opportunity
+ * 
+ */
+export type Opportunity = Prisma.OpportunityModel
+/**
+ * Model OpportunityCriterion
+ * 
+ */
+export type OpportunityCriterion = Prisma.OpportunityCriterionModel
+/**
+ * Model JurisdictionRule
+ * 
+ */
+export type JurisdictionRule = Prisma.JurisdictionRuleModel
+/**
+ * Model TenderSummary
+ * 
+ */
+export type TenderSummary = Prisma.TenderSummaryModel
+/**
+ * Model Proposal
+ * 
+ */
+export type Proposal = Prisma.ProposalModel
+/**
+ * Model ProposalDocument
+ * 
+ */
+export type ProposalDocument = Prisma.ProposalDocumentModel
+/**
+ * Model Evaluation
+ * 
+ */
+export type Evaluation = Prisma.EvaluationModel
+/**
+ * Model AuditLog
+ * 
+ */
+export type AuditLog = Prisma.AuditLogModel

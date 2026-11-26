@@ -41,4 +41,63 @@ export const PrismaClient = $Class.getPrismaClientClass()
 export type PrismaClient<LogOpts extends Prisma.LogLevel = never, OmitOpts extends Prisma.PrismaClientOptions["omit"] = Prisma.PrismaClientOptions["omit"], ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = $Class.PrismaClient<LogOpts, OmitOpts, ExtArgs>
 export { Prisma }
 
-
+/**
+ * Model User
+ * 
+ */
+export type User = Prisma.UserModel
+/**
+ * Model StartupProfile
+ * 
+ */
+export type StartupProfile = Prisma.StartupProfileModel
+/**
+ * Model DepartmentProfile
+ * 
+ */
+export type DepartmentProfile = Prisma.DepartmentProfileModel
+/**
+ * Model Document
+ * 
+ */
+export type Document = Prisma.DocumentModel
+/**
+ * Model Opportunity
+ * 
+ */
+export type Opportunity = Prisma.OpportunityModel
+/**
+ * Model OpportunityCriterion
+ * 
+ */
+export type OpportunityCriterion = Prisma.OpportunityCriterionModel
+/**
+ * Model JurisdictionRule
+ * 
+ */
+export type JurisdictionRule = Prisma.JurisdictionRuleModel
+/**
+ * Model TenderSummary
+ * 
+ */
+export type TenderSummary = Prisma.TenderSummaryModel
+/**
+ * Model Proposal
+ * 
+ */
+export type Proposal = Prisma.ProposalModel
+/**
+ * Model ProposalDocument
+ * 
+ */
+export type ProposalDocument = Prisma.ProposalDocumentModel
+/**
+ * Model Evaluation
+ * 
+ */
+export type Evaluation = Prisma.EvaluationModel
+/**
+ * Model AuditLog
+ * 
+ */
+export type AuditLog = Prisma.AuditLogModel

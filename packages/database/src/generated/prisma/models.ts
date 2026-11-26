@@ -8,4 +8,16 @@
  *
  * 🟢 You can import this file directly.
  */
+export type * from './models/User.js'
+export type * from './models/StartupProfile.js'
+export type * from './models/DepartmentProfile.js'
+export type * from './models/Document.js'
+export type * from './models/Opportunity.js'
+export type * from './models/OpportunityCriterion.js'
+export type * from './models/JurisdictionRule.js'
+export type * from './models/TenderSummary.js'
+export type * from './models/Proposal.js'
+export type * from './models/ProposalDocument.js'
+export type * from './models/Evaluation.js'
+export type * from './models/AuditLog.js'
 export type * from './commonInputTypes.js'

@@ -9,7 +9,79 @@
 * 🟢 You can import this file directly.
 */
 
+export const UserRole = {
+  STARTUP: 'STARTUP',
+  DEPARTMENT: 'DEPARTMENT',
+  ADMIN: 'ADMIN'
+} as const
+
+export type UserRole = (typeof UserRole)[keyof typeof UserRole]
 
 
-// This file is empty because there are no enums in the schema.
-export {}
+export const DpiitStatus = {
+  NOT_REGISTERED: 'NOT_REGISTERED',
+  PENDING: 'PENDING',
+  RECOGNIZED: 'RECOGNIZED'
+} as const
+
+export type DpiitStatus = (typeof DpiitStatus)[keyof typeof DpiitStatus]
+
+
+export const JurisdictionType = {
+  CENTRAL: 'CENTRAL',
+  STATE: 'STATE',
+  MUNICIPAL: 'MUNICIPAL'
+} as const
+
+export type JurisdictionType = (typeof JurisdictionType)[keyof typeof JurisdictionType]
+
+
+export const OpportunityStatus = {
+  DRAFT: 'DRAFT',
+  PUBLISHED: 'PUBLISHED',
+  CLOSED: 'CLOSED'
+} as const
+
+export type OpportunityStatus = (typeof OpportunityStatus)[keyof typeof OpportunityStatus]
+
+
+export const ProposalStatus = {
+  DRAFT: 'DRAFT',
+  SUBMITTED: 'SUBMITTED',
+  UNDER_REVIEW: 'UNDER_REVIEW',
+  SHORTLISTED: 'SHORTLISTED',
+  ACCEPTED: 'ACCEPTED',
+  REJECTED: 'REJECTED'
+} as const
+
+export type ProposalStatus = (typeof ProposalStatus)[keyof typeof ProposalStatus]
+
+
+export const SummaryStatus = {
+  PENDING: 'PENDING',
+  PROCESSING: 'PROCESSING',
+  COMPLETED: 'COMPLETED',
+  FAILED: 'FAILED'
+} as const
+
+export type SummaryStatus = (typeof SummaryStatus)[keyof typeof SummaryStatus]
+
+
+export const DocumentType = {
+  TENDER_PDF: 'TENDER_PDF',
+  DPIIT_CERTIFICATE: 'DPIIT_CERTIFICATE',
+  PAN_CARD: 'PAN_CARD',
+  GST_CERTIFICATE: 'GST_CERTIFICATE',
+  INCORPORATION_CERTIFICATE: 'INCORPORATION_CERTIFICATE',
+  ARCHITECTURE_DOC: 'ARCHITECTURE_DOC',
+  PITCH_DECK: 'PITCH_DECK',
+  SLA_PLAN: 'SLA_PLAN',
+  SECURITY_NOTE: 'SECURITY_NOTE',
+  PRIVACY_NOTE: 'PRIVACY_NOTE',
+  TEAM_CVS: 'TEAM_CVS',
+  EXPERIENCE_PROOF: 'EXPERIENCE_PROOF',
+  PROPOSAL_PDF: 'PROPOSAL_PDF',
+  OTHER_SUPPORTING: 'OTHER_SUPPORTING'
+} as const
+
+export type DocumentType = (typeof DocumentType)[keyof typeof DocumentType]

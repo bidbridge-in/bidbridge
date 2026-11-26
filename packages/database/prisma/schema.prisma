@@ -1,8 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
@@ -10,4 +5,332 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+// ==========================================
+// ENUMS (Deterministic State & Taxonomies)
+// ==========================================
+
+enum UserRole {
+  STARTUP
+  DEPARTMENT
+  ADMIN
+}
+
+enum DpiitStatus {
+  NOT_REGISTERED
+  PENDING
+  RECOGNIZED
+}
+
+enum JurisdictionType {
+  CENTRAL
+  STATE
+  MUNICIPAL
+}
+
+enum OpportunityStatus {
+  DRAFT
+  PUBLISHED
+  CLOSED
+}
+
+enum ProposalStatus {
+  DRAFT
+  SUBMITTED
+  UNDER_REVIEW
+  SHORTLISTED
+  ACCEPTED
+  REJECTED
+}
+
+enum SummaryStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+// Fixed taxonomy for deterministic missing-document checklist (Section IV-C)
+enum DocumentType {
+  TENDER_PDF
+  DPIIT_CERTIFICATE
+  PAN_CARD
+  GST_CERTIFICATE
+  INCORPORATION_CERTIFICATE
+  ARCHITECTURE_DOC
+  PITCH_DECK
+  SLA_PLAN
+  SECURITY_NOTE
+  PRIVACY_NOTE
+  TEAM_CVS
+  EXPERIENCE_PROOF
+  PROPOSAL_PDF
+  OTHER_SUPPORTING
+}
+
+// ==========================================
+// CORE IDENTITY & PROFILES
+// ==========================================
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         UserRole
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Role-specific profiles
+  startupProfile    StartupProfile?
+  departmentProfile DepartmentProfile?
+
+  // Relations
+  documents     Document[]
+  opportunities Opportunity[] @relation("DepartmentOpportunities")
+  evaluations   Evaluation[]  @relation("ReviewerEvaluations")
+  auditLogs     AuditLog[]    @relation("ActorAuditLogs")
+
+  @@index([role])
+}
+
+model StartupProfile {
+  id              String      @id @default(cuid())
+  userId          String      @unique
+  companyName     String
+  domain          String
+  capabilities    String[]
+  state           String      // Used for deterministic geographic eligibility (m3)
+  location        String      // City / full location display
+  dpiitStatus     DpiitStatus @default(NOT_REGISTERED)
+  dpiitCertNumber String?
+  isListed        Boolean     @default(false) // Opt-in startup directory visibility
+  description     String?     @db.Text
+  website         String?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  proposals Proposal[]
+
+  @@index([domain])
+  @@index([state])
+  @@index([dpiitStatus])
+  @@index([isListed])
+}
+
+model DepartmentProfile {
+  id               String           @id @default(cuid())
+  userId           String           @unique
+  departmentName   String
+  ministryOrBody   String?
+  jurisdictionType JurisdictionType @default(STATE)
+  state            String?          // Null if CENTRAL
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([jurisdictionType, state])
+}
+
+// ==========================================
+// DOCUMENT STORAGE (Private S3 Metadata)
+// ==========================================
+
+model Document {
+  id            String       @id @default(cuid())
+  ownerId       String
+  docType       DocumentType
+  fileName      String
+  mimeType      String
+  fileSizeBytes Int
+  storageKey    String       @unique // S3 object key (never public URL)
+  contentHash   String?      // SHA-256 hash for integrity & AI summary cache invalidation
+  isPublic      Boolean      @default(false) // True ONLY for public tender PDFs
+  uploadedAt    DateTime     @default(now())
+
+  owner               User               @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  opportunities       Opportunity[]      @relation("OpportunityTenderDoc")
+  tenderSummaries     TenderSummary[]
+  proposalAttachments ProposalDocument[]
+
+  @@index([ownerId, docType])
+}
+
+// ==========================================
+// OPPORTUNITIES, RUBRIC & CONFIGURABLE RULES
+// ==========================================
+
+model Opportunity {
+  id               String            @id @default(cuid())
+  departmentId     String
+  title            String
+  referenceNumber  String?           // Official GeM / CPPP / State Tender ref ID
+  sector           String
+  scope            String            @db.Text
+  eligibilityText  String            @db.Text
+  jurisdictionType JurisdictionType  @default(STATE)
+  state            String?           // Null or ignored when isPanIndia = true
+  isPanIndia       Boolean           @default(true)
+  requiredDocTypes DocumentType[]
+  deadline         DateTime
+  tenderDocId      String?           // Official tender PDF (nullable during initial DRAFT)
+  status           OpportunityStatus @default(DRAFT)
+  publishedAt      DateTime?
+  closedAt         DateTime?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  department      User                   @relation("DepartmentOpportunities", fields: [departmentId], references: [id], onDelete: Restrict)
+  tenderDoc       Document?              @relation("OpportunityTenderDoc", fields: [tenderDocId], references: [id], onDelete: SetNull)
+  criteria        OpportunityCriterion[]
+  proposals       Proposal[]
+  tenderSummaries TenderSummary[]
+
+  // Indexes highlighted in Section VI-A for fast discovery queries
+  @@index([status, sector, deadline])
+  @@index([status, state, deadline])
+  @@index([departmentId])
+}
+
+// Published rubric criteria for deterministic criterion-wise human scoring (Section IV-A)
+model OpportunityCriterion {
+  id            String  @id @default(cuid())
+  opportunityId String
+  name          String
+  description   String? @db.Text
+  maxScore      Float
+  weight        Float?
+  sortOrder     Int     @default(0)
+
+  opportunity Opportunity  @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  evaluations Evaluation[]
+
+  @@unique([opportunityId, name])
+}
+
+// Configurable Central/State relaxation rules (Section I & IV-C: GFR 170(i), 173(i), etc.)
+model JurisdictionRule {
+  id               String           @id @default(cuid())
+  jurisdictionType JurisdictionType
+  state            String?          // Null for Central rules
+  ruleCode         String           @unique // e.g., "GFR_170_I", "MSINS_RELAXATION_01"
+  title            String
+  description      String           @db.Text
+  appliesToDpiit   Boolean          @default(true)
+  emdExempt        Boolean          @default(false)
+  turnoverExempt   Boolean          @default(false)
+  experienceExempt Boolean          @default(false)
+  exemptedDocTypes DocumentType[]
+  isActive         Boolean          @default(true)
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  @@index([jurisdictionType, state, isActive])
+}
+
+// ==========================================
+// ADVISORY AI TENDER SUMMARY CACHE
+// ==========================================
+
+// Strictly linked ONLY to public Opportunity & Tender Document (never Proposals)
+model TenderSummary {
+  id             String        @id @default(cuid())
+  opportunityId  String
+  sourceDocId    String
+  sourceDocHash  String
+  status         SummaryStatus @default(PENDING)
+  structuredJson Json?         // Fixed JSON: overview, scope, eligibility, mandatoryDocs, keyDates, etc.
+  errorMessage   String?       @db.Text
+  modelVersion   String?
+  isActive       Boolean       @default(true)
+  generatedAt    DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  opportunity Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  sourceDoc   Document    @relation(fields: [sourceDocId], references: [id], onDelete: Cascade)
+
+  @@unique([opportunityId, sourceDocId, sourceDocHash])
+  @@index([opportunityId, isActive])
+}
+
+// ==========================================
+// PROPOSALS & HUMAN EVALUATIONS
+// ==========================================
+
+model Proposal {
+  id            String         @id @default(cuid())
+  startupId     String
+  opportunityId String
+  coverNote     String?        @db.Text
+  status        ProposalStatus @default(DRAFT)
+  submittedAt   DateTime?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  startup     StartupProfile     @relation(fields: [startupId], references: [id], onDelete: Restrict)
+  opportunity Opportunity        @relation(fields: [opportunityId], references: [id], onDelete: Restrict)
+  attachments ProposalDocument[]
+  evaluations Evaluation[]
+
+  // One proposal per startup per opportunity
+  @@unique([startupId, opportunityId])
+  @@index([opportunityId, status])
+  @@index([startupId, status])
+}
+
+model ProposalDocument {
+  id         String   @id @default(cuid())
+  proposalId String
+  documentId String
+  attachedAt DateTime @default(now())
+
+  proposal Proposal @relation(fields: [proposalId], references: [id], onDelete: Cascade)
+  document Document @relation(fields: [documentId], references: [id], onDelete: Restrict)
+
+  @@unique([proposalId, documentId])
+}
+
+model Evaluation {
+  id          String   @id @default(cuid())
+  proposalId  String
+  reviewerId  String   // Must be DEPARTMENT user (enforced on server)
+  criterionId String?
+  criterion   String
+  score       Float
+  maxScore    Float
+  note        String?  @db.Text
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  proposal        Proposal              @relation(fields: [proposalId], references: [id], onDelete: Cascade)
+  reviewer        User                  @relation("ReviewerEvaluations", fields: [reviewerId], references: [id], onDelete: Restrict)
+  rubricCriterion OpportunityCriterion? @relation(fields: [criterionId], references: [id], onDelete: SetNull)
+
+  @@unique([proposalId, reviewerId, criterion])
+  @@index([proposalId])
+}
+
+// ==========================================
+// UTC AUDIT LOGGING
+// ==========================================
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String?  // Nullable in case of system/background actions
+  action    String   // e.g., "OPPORTUNITY_PUBLISHED", "PROPOSAL_STATUS_CHANGED"
+  entity    String   // e.g., "Opportunity", "Proposal", "User"
+  entityId  String
+  metadata  Json?    // Stores previous/new state transitions
+  timestamp DateTime @default(now()) // Stored in UTC by PostgreSQL/Prisma
+
+  actor User? @relation("ActorAuditLogs", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([entity, entityId])
+  @@index([actorId])
+  @@index([timestamp])
 }
