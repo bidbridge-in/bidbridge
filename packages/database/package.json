@@ -12,6 +12,7 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:push": "prisma db push",
+    "db:seed": "tsx prisma/seed.ts",
     "db:studio": "prisma studio",
     "check-types": "tsc --noEmit"
   },
@@ -25,6 +26,7 @@
     "@types/pg": "^8.23.1",
     "dotenv": "^17.4.2",
     "prisma": "^7.10.1",
+    "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   }
 }

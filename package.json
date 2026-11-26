@@ -6,7 +6,13 @@
   "scripts": {
     "build": "turbo build",
     "dev": "turbo dev",
-    "lint": "turbo lint"
+    "lint": "turbo lint",
+    "check-types": "turbo check-types",
+    "db:generate": "pnpm --filter @bidbridge/db db:generate",
+    "db:migrate": "pnpm --filter @bidbridge/db db:migrate",
+    "db:push": "pnpm --filter @bidbridge/db db:push",
+    "db:seed": "pnpm --filter @bidbridge/db db:seed",
+    "db:studio": "pnpm --filter @bidbridge/db db:studio"
   },
   "packageManager": "pnpm@12.21.0",
   "devDependencies": {
